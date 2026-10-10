@@ -44,18 +44,17 @@ return [
             'throw' => false,
         ],
 
-        's3' => [
+      's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
             'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_DEFAULT_REGION'),
-            'bucket' => env('AWS_BUCKET'),
+            'region' => env('AWS_DEFAULT_REGION', 'ap-southeast-1'),
+            'bucket' => env('AWS_BUCKET', 'reports'),
             'url' => env('AWS_URL'),
-            'endpoint' => env('AWS_ENDPOINT'),
-            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-            'throw' => false,
+            'endpoint' => 'https://kkuuzghfbaummzjojebw.storage.supabase.co/storage/v1/s3',
+            'use_path_style_endpoint' => true,
+            'throw' => true,
         ],
-
     ],
 
     /*

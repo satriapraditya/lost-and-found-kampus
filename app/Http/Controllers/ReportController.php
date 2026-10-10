@@ -76,14 +76,14 @@ class ReportController extends Controller
         return view('pages.detail-barang', compact('item'));
     }
 
-    public function create()
+   public function create()
     {
         $categories = Category::query()->orderBy('name')->get();
 
         return view('pages.form-lapor', compact('categories'));
     }
 
-    public function store(Request $request)
+public function store(Request $request)
     {
         $data = $request->validate([
             'nama_barang' => ['required', 'string', 'max:255'],
@@ -96,10 +96,25 @@ class ReportController extends Controller
 
         $imagePath = null;
         if ($request->hasFile('foto')) {
-            $imagePath = $request->file('foto')->store('reports', 'public');
-            if ($imagePath === false) {
-                throw new \RuntimeException('Foto laporan gagal disimpan.');
+            $file = $request->file('foto');
+            // Buat nama file unik agar tidak bentrok
+            $fileName = \Illuminate\Support\Str::uuid() . '.' . $file->getClientOriginalExtension();
+
+            // Unggah langsung via Supabase REST API (Bebas dari error S3 Driver Laravel)
+            $response = \Illuminate\Support\Facades\Http::withHeaders([
+                'Authorization' => 'Bearer ' . env('SUPABASE_SERVICE_ROLE_KEY'),
+            ])->attach(
+                'file', 
+                file_get_contents($file->getRealPath()), 
+                $fileName
+            )->post('https://kkuuzghfbaummzjojebw.storage.supabase.co/storage/v1/object/reports/' . $fileName);
+
+            if (!$response->successful()) {
+                throw new \RuntimeException('Foto laporan gagal diunggah ke Supabase: ' . $response->body());
             }
+
+            // Simpan nama file untuk database
+            $imagePath = $fileName;
         }
 
         try {
@@ -137,8 +152,11 @@ class ReportController extends Controller
                 return $report;
             });
         } catch (\Throwable $exception) {
+            // Jika transaksi gagal dan foto sudah terlanjur terunggah, hapus kembali dari Supabase
             if ($imagePath) {
-                Storage::disk('public')->delete($imagePath);
+                \Illuminate\Support\Facades\Http::withHeaders([
+                    'Authorization' => 'Bearer ' . env('SUPABASE_SERVICE_ROLE_KEY'),
+                ])->delete('https://kkuuzghfbaummzjojebw.storage.supabase.co/storage/v1/object/reports/' . $imagePath);
             }
 
             throw $exception;
@@ -159,13 +177,7 @@ class ReportController extends Controller
             'rejected' => 'ditolak',
             'completed' => 'selesai',
         ];
-        $claimStatus = [
-            'pending' => 'menunggu',
-            'approved' => 'disetujui',
-            'rejected' => 'ditolak',
-            'completed' => 'selesai',
-        ];
-
+        // ... (lanjutan kode history)
         $reports = $user->reports()->latest()->get()->map(fn (Report $report) => (object) [
             'id' => $report->id,
             'title' => $report->item_name,

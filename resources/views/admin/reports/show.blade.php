@@ -7,7 +7,7 @@
     $isLost = $type === 'lost';
     $route = $isLost ? 'admin.lost' : 'admin.found';
     $images = $report->images->sortByDesc('is_primary')->values();
-    $imageUrl = fn ($path) => Str::startsWith($path, ['http://', 'https://']) ? $path : Storage::disk('public')->url($path);
+    $imageUrl = fn ($path) => Str::startsWith($path, ['http://', 'https://']) ? $path : 'https://kkuuzghfbaummzjojebw.storage.supabase.co/storage/v1/object/public/reports/' . $path;
     $card = 'flex flex-col gap-4 rounded-lg border border-border bg-surface-white p-5 shadow-card md:p-6';
     $textareaClass = 'w-full resize-none rounded-sm border border-border bg-surface-white px-3 py-2.5 text-small text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20';
 @endphp

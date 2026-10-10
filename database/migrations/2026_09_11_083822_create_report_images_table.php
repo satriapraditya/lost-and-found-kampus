@@ -20,7 +20,8 @@ return new class extends Migration
                 ->onDelete('cascade');
 
             $table->string('image_path');
-            $table->boolean('is_primary')->default(false);
+            // Ubah baris ini menjadi smallInteger:
+            $table->smallInteger('is_primary')->default(1);
             $table->timestamps();
         });
     }

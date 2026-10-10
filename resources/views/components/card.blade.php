@@ -11,12 +11,18 @@
 @php
     $isUnavailable = $variant === 'unavailable' || $status === 'diklaim';
     $ringClass = $variant === 'selected' ? 'ring-2 ring-primary' : '';
+
+    // Otomatis ubah path relatif database ke asset storage, abaikan jika sudah berupa URL lengkap
+    $imageSrc = $imageUrl;
+    if ($imageUrl && !preg_match('/^http(s)?:\/\//', $imageUrl)) {
+        $imageSrc = asset('storage/' . ltrim($imageUrl, '/'));
+    }
 @endphp
 
 <div class="flex flex-col overflow-hidden rounded-lg border border-border bg-surface-white shadow-card {{ $ringClass }} {{ $isUnavailable ? 'opacity-75' : '' }}">
     <div class="h-[200px] w-full bg-surface-muted">
         @if ($imageUrl)
-            <img src="{{ $imageUrl }}" alt="{{ $title }}" class="h-full w-full object-cover" />
+            <img src="{{ $imageSrc }}" alt="{{ $title }}" class="h-full w-full object-cover" />
         @else
             <div class="flex h-full w-full items-center justify-center text-text-muted text-caption">Tidak ada foto</div>
         @endif
@@ -50,13 +56,13 @@
 </div>
 
 {{--
-    Contoh pakai:
+    Contoh cara pakai di halaman index/beranda:
     <x-card
-        title="iPhone 13 Pro Max Abu-abu"
-        location="Perpustakaan Lantai 2"
-        timestamp="Kemarin, 14:20 WIB"
-        status="tersedia"
+        :title="$item->title"
+        :location="$item->location"
+        :timestamp="$item->created_at->diffForHumans()"
+        :status="$item->status"
+        :image-url="$item->image"
         :href="route('barang.detail', $item->id)"
     />
-    <x-card title="Kunci Motor Honda Hitam" location="Parkiran Gedung C" timestamp="23 Feb 2026" status="diklaim" variant="unavailable" />
 --}}
