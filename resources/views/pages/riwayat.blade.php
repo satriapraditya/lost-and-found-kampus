@@ -76,19 +76,32 @@
 
                     <div class="flex flex-col gap-3">
                         @forelse ($claims as $claim)
-                            <a
-                                href="{{ route('barang.detail', $claim->item_id) }}"
-                                class="group flex items-center justify-between gap-3 rounded-xl border border-border p-4 transition-all hover:border-accent/40 hover:bg-accent/[0.04] hover:shadow-sm"
-                            >
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-strong transition-colors group-hover:bg-accent group-hover:text-white" aria-hidden="true">📝</div>
-                                    <div class="min-w-0">
-                                        <p class="truncate text-label font-bold text-text">{{ $claim->title }}</p>
-                                        <p class="text-caption text-text-muted">Diajukan pada: {{ $claim->submitted_at->locale('id')->translatedFormat('d M Y') }}</p>
-                                    </div>
+                            <div class="group flex flex-col gap-3 rounded-xl border border-border p-4 transition-all hover:border-accent/40 hover:bg-accent/[0.04] hover:shadow-sm">
+                                <div class="flex items-center justify-between gap-3">
+                                    <a href="{{ route('barang.detail', $claim->item_id) }}" class="flex min-w-0 items-center gap-3">
+                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-strong transition-colors group-hover:bg-accent group-hover:text-white" aria-hidden="true">📝</div>
+                                        <div class="min-w-0">
+                                            <p class="truncate text-label font-bold text-text">{{ $claim->title }}</p>
+                                            <p class="text-caption text-text-muted">Diajukan pada: {{ $claim->submitted_at->locale('id')->translatedFormat('d M Y') }}</p>
+                                        </div>
+                                    </a>
+                                    <x-status-badge :status="$claim->status" />
                                 </div>
-                                <x-status-badge :status="$claim->status" />
-                            </a>
+                                @if ($claim->is_approved)
+                                    <div class="flex flex-col gap-3 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
+                                        <p class="text-small font-semibold text-success-text">
+                                            Klaim Anda disetujui. Hubungi pelapor untuk mengatur serah terima.
+                                        </p>
+                                        @if ($claim->whatsapp_url)
+                                            <x-button variant="primary" :href="$claim->whatsapp_url" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto">
+                                                Hubungi pelapor via WhatsApp
+                                            </x-button>
+                                        @else
+                                            <p class="text-small text-text-secondary">Nomor WhatsApp pelapor belum tersedia.</p>
+                                        @endif
+                                    </div>
+                                @endif
+                            </div>
                         @empty
                             {{-- State: belum ada klaim --}}
                             <div class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-surface px-4 py-10 text-center">

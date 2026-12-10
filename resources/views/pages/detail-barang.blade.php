@@ -66,7 +66,7 @@
                             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-surface" aria-hidden="true">🕒</div>
                             <div class="min-w-0">
                                 <p class="text-caption text-text-secondary">Tanggal Ditemukan</p>
-                                <p class="break-words text-body font-semibold text-text">{{ $item->found_at->translatedFormat('d F Y, H:i') }} WIB</p>
+                                <p class="break-words text-body font-semibold text-text">{{ $item->found_at->locale('id')->translatedFormat('d F Y, H:i') }} WIB</p>
                             </div>
                         </div>
                         <div class="flex gap-3">
@@ -87,7 +87,20 @@
 
                     {{-- CTA: state tersedia vs sudah diklaim --}}
                     <div class="flex flex-col gap-3">
-                        @if (in_array($item->status, ['diklaim', 'selesai'], true))
+                        @if ($hasApprovedClaim)
+                            <div class="flex flex-col gap-3 rounded-xl border border-success-text/25 bg-success-bg p-4">
+                                <p class="text-small font-semibold text-success-text">
+                                    Klaim Anda disetujui. Hubungi pelapor untuk mengatur serah terima.
+                                </p>
+                                @if ($reporterWhatsappUrl)
+                                    <x-button variant="primary" :href="$reporterWhatsappUrl" target="_blank" rel="noopener noreferrer" class="w-full">
+                                        Hubungi pelapor via WhatsApp
+                                    </x-button>
+                                @else
+                                    <p class="text-small text-text-secondary">Nomor WhatsApp pelapor belum tersedia.</p>
+                                @endif
+                            </div>
+                        @elseif (in_array($item->status, ['diklaim', 'selesai'], true))
                             <x-button variant="secondary" disabled class="w-full justify-center opacity-60">
                                 {{ $item->status === 'selesai' ? 'Penyerahan Barang Selesai' : 'Barang Sudah Diklaim' }}
                             </x-button>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Claim;
 use App\Models\Location;
 use App\Models\Report;
 use App\Models\ReportHistory;
@@ -63,6 +64,15 @@ class ReportController extends Controller
         );
 
         $report->load(['user', 'category', 'location', 'images']);
+        $hasApprovedClaim = auth()->check()
+            && $report->claims()
+                ->where('user_id', auth()->id())
+                ->where('status', 'approved')
+                ->exists();
+        $reporterWhatsappUrl = $hasApprovedClaim
+            ? $this->whatsappUrl($report->user->phone)
+            : null;
+
         $primaryImage = $report->images->sortByDesc('is_primary')->first();
         $item = (object) [
             'id' => $report->id,
@@ -85,7 +95,7 @@ class ReportController extends Controller
                 ->all(),
         ];
 
-        return view('pages.detail-barang', compact('item'));
+        return view('pages.detail-barang', compact('item', 'hasApprovedClaim', 'reporterWhatsappUrl'));
     }
 
     public function create()
@@ -175,7 +185,13 @@ class ReportController extends Controller
             'rejected' => 'ditolak',
             'completed' => 'selesai',
         ];
-        // ... (lanjutan kode history)
+        $claimStatus = [
+            'pending' => 'menunggu',
+            'approved' => 'disetujui',
+            'rejected' => 'ditolak',
+            'completed' => 'selesai',
+        ];
+
         $reports = $user->reports()->latest()->get()->map(fn (Report $report) => (object) [
             'id' => $report->id,
             'title' => $report->item_name,
@@ -183,14 +199,33 @@ class ReportController extends Controller
             'status' => $reportStatus[$report->status] ?? 'menunggu',
         ]);
 
-        $claims = $user->claims()->with('report')->latest()->get()->map(fn ($claim) => (object) [
+        $claims = $user->claims()->with('report.user')->latest()->get()->map(fn (Claim $claim) => (object) [
             'item_id' => $claim->report_id,
             'title' => $claim->report->item_name,
             'submitted_at' => $claim->created_at,
             'status' => $claimStatus[$claim->status] ?? 'menunggu',
+            'is_approved' => $claim->status === 'approved',
+            'whatsapp_url' => $claim->status === 'approved'
+                ? $this->whatsappUrl($claim->report->user->phone)
+                : null,
         ]);
 
         return view('pages.riwayat', compact('reports', 'claims'));
+    }
+
+    private function whatsappUrl(?string $phone): ?string
+    {
+        $number = preg_replace('/\D+/', '', $phone ?? '') ?? '';
+
+        if ($number === '') {
+            return null;
+        }
+
+        if (str_starts_with($number, '0')) {
+            $number = '62'.substr($number, 1);
+        }
+
+        return 'https://wa.me/'.$number;
     }
 
     private function toCard(Report $report)
