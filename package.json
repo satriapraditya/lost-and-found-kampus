@@ -2,7 +2,8 @@
     "private": true,
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build",
+        "vercel-build": "vite build && rm -rf dist && mkdir -p dist && cp -r public/build dist/build && (cp -r public/images dist/images || true) && (cp public/favicon.* dist/ || true) && (cp public/robots.txt dist/ || true)"
     },
     "devDependencies": {
         "autoprefixer": "^10.6.1",
