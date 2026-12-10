@@ -1,4 +1,5 @@
 import './bootstrap';
+import { initImageFallbacks } from './image-fallback';
 import {
     Chart,
     BarController,
@@ -20,6 +21,7 @@ Chart.register(
     BarController, BarElement, LineController, LineElement, PointElement,
     DoughnutController, ArcElement, CategoryScale, LinearScale, Filler, Legend, Tooltip,
 );
+initImageFallbacks();
 
 /* ==========================================================
    Sidebar (layar kecil)
@@ -45,20 +47,20 @@ overlay?.addEventListener('click', () => setSidebar(false));
    ========================================================== */
 const PALETTES = {
     light: {
-        series: { found: '#7c3aed', lost: '#eb6834', completed: '#1baf7a' },
-        categorical: ['#7c3aed', '#eb6834', '#1baf7a', '#eda100', '#2a78d6'],
+        series: { found: '#5b21b6', lost: '#ea580c', completed: '#15803d' },
+        categorical: ['#5b21b6', '#ea580c', '#15803d', '#f59e0b', '#4f46e5'],
         other: '#9ca3af',
         ink: { text: '#4b5563', muted: '#9ca3af', grid: '#f3f4f6', axis: '#e5e7eb', surface: '#ffffff', tooltip: '#111827' },
     },
     dark: {
-        series: { found: '#9b6dfa', lost: '#d95926', completed: '#199e70' },
+        series: { found: '#a78bfa', lost: '#fb923c', completed: '#34d399' },
         categorical: ['#9b6dfa', '#d95926', '#199e70', '#c98500', '#3987e5'],
         other: '#6b7280',
         ink: { text: '#d1d5db', muted: '#9ca3af', grid: '#1f2937', axis: '#273244', surface: '#111827', tooltip: '#000000' },
     },
 };
 
-Chart.defaults.font.family = 'Inter, ui-sans-serif, system-ui, sans-serif';
+Chart.defaults.font.family = '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
 Chart.defaults.font.size = 12;
 
 const legend = {

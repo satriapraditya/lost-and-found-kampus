@@ -13,26 +13,31 @@
   /* Warna — ditulis sebagai kanal RGB ("124 58 237") supaya class Tailwind
      dengan opacity seperti bg-primary/10 tetap jalan (lihat tailwind.config.js).
      Nilai hex aslinya ada di komentar. */
-  --rgb-primary: 124 58 237;          /* #7c3aed */
+  --rgb-primary: 91 33 182;           /* #5b21b6 */
   --rgb-primary-hover: 109 40 217;    /* #6d28d9 */
-  --rgb-text: 17 24 39;               /* #111827 */
-  --rgb-text-secondary: 75 85 99;     /* #4b5563 */
-  --rgb-text-muted: 156 163 175;      /* #9ca3af */
-  --rgb-surface: 249 250 251;         /* #f9fafb */
+  --rgb-accent: 245 158 11;           /* #f59e0b */
+  --rgb-accent-strong: 234 88 12;     /* #ea580c */
+  --rgb-text: 15 23 42;               /* #0f172a */
+  --rgb-text-secondary: 71 85 105;    /* #475569 */
+  --rgb-text-muted: 100 116 139;      /* #64748b */
+  --rgb-surface: 248 250 252;         /* #f8fafc */
   --rgb-surface-white: 255 255 255;   /* #ffffff */
-  --rgb-surface-muted: 243 244 246;   /* #f3f4f6 */
-  --rgb-border: 229 231 235;          /* #e5e7eb */
-  --rgb-success-bg: 209 250 229;      /* #d1fae5 */
-  --rgb-success-text: 6 95 70;        /* #065f46 */
+  --rgb-surface-muted: 245 243 255;   /* #f5f3ff */
+  --rgb-border: 226 232 240;          /* #e2e8f0 */
+  --rgb-success-bg: 220 252 231;      /* #dcfce7 */
+  --rgb-success-text: 22 101 52;      /* #166534 */
+  --rgb-success-action: 22 101 52;    /* #166534 */
   --rgb-danger-bg: 254 226 226;       /* #fee2e2 */
-  --rgb-danger-text: 153 27 27;       /* #991b1b */
+  --rgb-danger-text: 185 28 28;       /* #b91c1c */
   --rgb-warning-bg: 254 243 199;      /* #fef3c7 */
   --rgb-warning-text: 146 64 14;      /* #92400e */
-  --rgb-info-bg: 219 234 254;         /* #dbeafe */
-  --rgb-info-text: 30 64 175;         /* #1e40af */
+  --rgb-info-bg: 224 231 255;         /* #e0e7ff */
+  --rgb-info-text: 67 56 202;         /* #4338ca */
 
   --color-primary: rgb(var(--rgb-primary));
   --color-primary-hover: rgb(var(--rgb-primary-hover));
+  --color-accent: rgb(var(--rgb-accent));
+  --color-accent-strong: rgb(var(--rgb-accent-strong));
   --color-text: rgb(var(--rgb-text));
   --color-text-secondary: rgb(var(--rgb-text-secondary));
   --color-text-muted: rgb(var(--rgb-text-muted));
@@ -42,6 +47,7 @@
   --color-border: rgb(var(--rgb-border));
   --color-success-bg: rgb(var(--rgb-success-bg));
   --color-success-text: rgb(var(--rgb-success-text));
+  --color-success-action: rgb(var(--rgb-success-action));
   --color-danger-bg: rgb(var(--rgb-danger-bg));
   --color-danger-text: rgb(var(--rgb-danger-text));
   --color-warning-bg: rgb(var(--rgb-warning-bg));
@@ -50,7 +56,7 @@
   --color-info-text: rgb(var(--rgb-info-text));
 
   /* Tipografi */
-  --font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --text-hero: 36px;
   --text-h2: 20px;
   --text-h3: 18px;
@@ -79,13 +85,171 @@
   --radius-full: 999px;
 
   /* Bayangan */
-  --shadow-card: 0px 4px 12px 0px rgba(0, 0, 0, 0.03);
+  --shadow-card: 0 8px 24px rgb(15 23 42 / 6%);
 }
 
 body {
   font-family: var(--font-family);
   color: var(--color-text);
   background-color: var(--color-surface);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.5;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([class~="bg-transparent"]),
+select,
+textarea {
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-white);
+  color: var(--color-text);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([class~="bg-transparent"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(var(--rgb-primary) / 16%);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+table thead tr {
+  background-color: rgb(var(--rgb-primary) / 4%);
+}
+
+table thead th:first-child {
+  border-top-left-radius: var(--radius-md);
+}
+
+table thead th:last-child {
+  border-top-right-radius: var(--radius-md);
+}
+
+table tbody tr {
+  transition: background-color 160ms ease;
+}
+
+table tbody tr:hover {
+  background-color: rgb(var(--rgb-primary) / 3%);
+}
+
+.auth-page {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgb(196 181 253 / 55%), transparent 45%),
+    radial-gradient(ellipse at 85% 85%, rgb(191 219 254 / 55%), transparent 45%),
+    #f8fafc;
+}
+
+.auth-page > header,
+.auth-page > main {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-background-frame,
+.auth-background-overlay {
+  position: fixed;
+  inset: -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
+  pointer-events: none;
+}
+
+.auth-background-frame {
+  z-index: -2;
+  border: 0;
+  filter: blur(6px);
+  transform: scale(1.02);
+}
+
+.auth-background-overlay {
+  z-index: -1;
+  background: rgb(15 23 42 / 28%);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.auth-glass-header {
+  border-color: rgb(255 255 255 / 18%);
+  background: linear-gradient(110deg, rgb(15 23 42 / 74%), rgb(30 41 59 / 58%));
+  box-shadow: 0 8px 24px rgb(15 23 42 / 12%);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+}
+
+.auth-glass-card {
+  border-color: rgb(255 255 255 / 60%);
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 24px 80px rgb(15 23 42 / 18%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.auth-form-panel {
+  background: rgb(255 255 255 / 88%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.home-hero-shade {
+  background:
+    linear-gradient(90deg, rgb(20 13 54 / 82%) 0%, rgb(31 23 75 / 72%) 48%, rgb(27 24 54 / 28%) 100%),
+    linear-gradient(0deg, rgb(15 23 42 / 18%), transparent 58%);
+}
+
+.home-hero-filter {
+  border: 1px solid rgb(255 255 255 / 35%);
+  background: rgb(255 255 255 / 10%);
+  color: rgb(255 255 255 / 92%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.home-hero-filter:hover {
+  border-color: rgb(255 255 255 / 60%);
+  background: rgb(255 255 255 / 20%);
+  color: #fff;
+}
+
+.home-hero-filter[aria-current="page"] {
+  border-color: rgb(var(--rgb-accent) / 75%);
+  background-color: var(--color-accent);
+  color: #0f172a;
+}
+
+[data-theme="dark"] .home-hero-shade {
+  background:
+    linear-gradient(90deg, rgb(8 8 24 / 92%) 0%, rgb(20 15 52 / 84%) 50%, rgb(15 16 35 / 48%) 100%),
+    linear-gradient(0deg, rgb(2 6 23 / 28%), transparent 58%);
 }
 
 /* ==========================================================
@@ -98,15 +262,18 @@ body {
 
   --rgb-primary: 139 92 246;          /* #8b5cf6 — lebih terang supaya terbaca di latar gelap */
   --rgb-primary-hover: 124 58 237;    /* #7c3aed */
+  --rgb-accent: 251 191 36;           /* #fbbf24 */
+  --rgb-accent-strong: 251 146 60;    /* #fb923c */
   --rgb-text: 243 244 246;            /* #f3f4f6 */
   --rgb-text-secondary: 209 213 219;  /* #d1d5db */
   --rgb-text-muted: 156 163 175;      /* #9ca3af */
   --rgb-surface: 11 17 32;            /* #0b1120 — latar halaman */
   --rgb-surface-white: 17 24 39;      /* #111827 — latar kartu */
-  --rgb-surface-muted: 31 41 55;      /* #1f2937 */
-  --rgb-border: 39 50 68;             /* #273244 */
+  --rgb-surface-muted: 46 36 73;       /* soft indigo */
+  --rgb-border: 51 65 85;             /* #334155 */
   --rgb-success-bg: 6 78 59;          /* #064e3b */
   --rgb-success-text: 110 231 183;    /* #6ee7b7 */
+  --rgb-success-action: 6 95 70;      /* #065f46 */
   --rgb-danger-bg: 76 29 29;          /* #4c1d1d */
   --rgb-danger-text: 252 165 165;     /* #fca5a5 */
   --rgb-warning-bg: 66 32 6;          /* #422006 */
@@ -114,5 +281,21 @@ body {
   --rgb-info-bg: 23 37 84;            /* #172554 */
   --rgb-info-text: 147 197 253;       /* #93c5fd */
 
-  --shadow-card: 0px 4px 12px 0px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 8px 24px rgb(0 0 0 / 24%);
+}
+
+::selection {
+  color: #fff;
+  background: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -33,12 +33,12 @@ class AdminPanelTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $user = User::factory()->create();
 
-        $this->post(route('login.store'), ['identifier' => $admin->email, 'password' => 'password'])
+        $this->post(route('login.store'), ['identifier' => $admin->email, 'password' => 'password', 'role' => 'admin'])
             ->assertRedirect(route('admin.index'));
 
         auth()->logout();
 
-        $this->post(route('login.store'), ['identifier' => $user->nim, 'password' => 'password'])
+        $this->post(route('login.store'), ['identifier' => $user->nim, 'password' => 'password', 'role' => 'user'])
             ->assertRedirect(route('beranda'));
     }
 
@@ -46,9 +46,9 @@ class AdminPanelTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->from(route('login'))
+        $this->from(route('login', ['role' => 'admin']))
             ->post(route('login.store'), ['identifier' => $user->email, 'password' => 'password', 'role' => 'admin'])
-            ->assertRedirect(route('login'))
+            ->assertRedirect(route('login', ['role' => 'user']))
             ->assertSessionHasErrors('identifier');
 
         $this->assertGuest();
@@ -56,7 +56,26 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_login_url_points_to_login_page()
     {
-        $this->get('/admin/login')->assertRedirect('/login');
+        $this->get('/admin/login')->assertRedirect(route('login', ['role' => 'admin']));
+    }
+
+    public function test_admin_cannot_log_in_through_user_tab()
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->from(route('login'))
+            ->post(route('login.store'), ['identifier' => $admin->email, 'password' => 'password', 'role' => 'user'])
+            ->assertRedirect(route('login', ['role' => 'admin']))
+            ->assertSessionHasErrors('identifier');
+
+        $this->assertGuest();
+    }
+
+    public function test_login_page_opens_the_requested_role_tab()
+    {
+        $this->get(route('login', ['role' => 'admin']))
+            ->assertOk()
+            ->assertSee('value="admin"', false);
     }
 
     public function test_admin_can_open_every_admin_page()
@@ -98,7 +117,7 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_pages_are_closed_to_guests_and_regular_users()
     {
-        $this->get(route('admin.lost.index'))->assertRedirect(route('login'));
+        $this->get(route('admin.lost.index'))->assertRedirect(route('admin.login'));
 
         $this->actingAs(User::factory()->create())
             ->get(route('admin.lost.index'))

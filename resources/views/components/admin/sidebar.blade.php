@@ -27,9 +27,7 @@
 >
     <div class="flex h-[72px] items-center justify-between gap-2.5 border-b border-border px-5">
         <a href="{{ route('admin.index') }}" class="flex items-center gap-2.5">
-            <div class="flex h-10 w-10 items-center justify-center rounded-md bg-primary">
-                <span class="text-white text-lg" aria-hidden="true">🔍</span>
-            </div>
+            <x-brand-mark class="h-10 w-10 shrink-0" />
             <div class="flex flex-col leading-tight">
                 <span class="text-h3 font-extrabold text-text">Campus Find</span>
                 <span class="text-[11px] font-medium tracking-wide text-primary">PANEL ADMIN</span>
@@ -56,13 +54,13 @@
                         <a
                             href="{{ route($item['route']) }}"
                             @if ($isActive) aria-current="page" @endif
-                            class="flex items-center gap-3 rounded-sm px-3 py-2.5 text-label transition-colors {{ $isActive ? 'bg-primary/10 font-semibold text-primary' : 'font-medium text-text-secondary hover:bg-surface-muted hover:text-text' }}"
+                            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-label transition-colors {{ $isActive ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/10' : 'font-medium text-text-secondary hover:bg-surface-muted hover:text-text' }}"
                         >
                             <x-admin.icon :name="$item['icon']" />
                             {{ $item['label'] }}
                         </a>
                     @else
-                        <span class="flex cursor-not-allowed items-center gap-3 rounded-sm px-3 py-2.5 text-label font-medium text-text-muted" title="Halaman ini sedang dikerjakan">
+                        <span class="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-label font-medium text-text-muted" title="Halaman ini sedang dikerjakan">
                             <x-admin.icon :name="$item['icon']" />
                             {{ $item['label'] }}
                             <span class="ml-auto rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-semibold uppercase">Segera</span>

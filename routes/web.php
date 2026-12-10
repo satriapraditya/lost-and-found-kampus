@@ -13,6 +13,7 @@ Route::get('/awal', function () {
 
 Route::get('/', [ReportController::class, 'index'])->name('beranda');
 Route::get('/beranda', [ReportController::class, 'index'])->name('beranda.legacy');
+Route::view('/panduan-klaim', 'pages.panduan-klaim')->name('panduan.klaim');
 Route::get('/barang/{report}', [ReportController::class, 'show'])->name('barang.detail');
 
 Route::middleware('guest')->group(function () {
@@ -40,8 +41,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/notifikasi/{notification}/dibaca', [NotificationController::class, 'markRead'])->name('notifications.read');
 });
 
-// Login admin lewat form login biasa (tab "Administrator")
-Route::redirect('/admin/login', '/login')->name('admin.login');
+// Login admin menggunakan form yang sama dengan tab Administrator aktif.
+Route::get('/admin/login', function () {
+    return redirect()->route('login', ['role' => 'admin']);
+})->name('admin.login');
 
 /*
 |--------------------------------------------------------------------------

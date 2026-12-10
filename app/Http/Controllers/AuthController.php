@@ -9,9 +9,11 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function showLogin(Request $request)
     {
-        return view('pages.auth.login');
+        $activeRole = $request->query('role') === 'admin' ? 'admin' : 'user';
+
+        return view('pages.auth.login', compact('activeRole'));
     }
 
     public function login(Request $request)
@@ -19,6 +21,7 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'identifier' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
+            'role' => ['required', 'in:user,admin'],
         ]);
 
         $field = filter_var($credentials['identifier'], FILTER_VALIDATE_EMAIL) ? 'email' : 'nim';
@@ -31,20 +34,28 @@ class AuthController extends Controller
         }
 
         $isAdmin = $request->user()->role === 'admin';
+        $expectedRole = $isAdmin ? 'admin' : 'user';
 
-        // Tab "Administrator" di halaman login hanya untuk akun admin
-        if ($request->input('role') === 'admin' && ! $isAdmin) {
+        if ($credentials['role'] !== $expectedRole) {
             Auth::logout();
+            $request->session()->forget('url.intended');
 
-            return back()
-                ->withErrors(['identifier' => 'Akun ini bukan admin. Masuk lewat tab User.'])
-                ->onlyInput('identifier', 'role');
+            return redirect()
+                ->route('login', ['role' => $expectedRole])
+                ->withErrors([
+                    'identifier' => $isAdmin
+                        ? 'Akun ini terdaftar sebagai Administrator. Silakan masuk melalui halaman Administrator.'
+                        : 'Akun ini terdaftar sebagai User. Silakan masuk melalui halaman User.',
+                ])
+                ->withInput([
+                    'identifier' => $credentials['identifier'],
+                    'role' => $expectedRole,
+                ]);
         }
 
         $request->session()->regenerate();
 
-        // Admin langsung ke panel admin, user ke beranda (kecuali ada halaman tujuan sebelumnya)
-        return redirect()->intended($isAdmin ? route('admin.index') : route('beranda'));
+        return redirect($isAdmin ? route('admin.index') : route('beranda'));
     }
 
     public function showRegister()
@@ -66,12 +77,13 @@ class AuthController extends Controller
 
         unset($data['terms']);
         $data['password'] = Hash::make($data['password']);
+        $data['role'] = 'user';
 
         $user = User::create($data);
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('beranda'));
+        return redirect()->route('beranda');
     }
 
     public function logout(Request $request)

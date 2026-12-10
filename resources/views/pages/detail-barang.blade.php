@@ -18,20 +18,24 @@
                 </div>
             @endif
 
-            <div class="flex flex-col gap-6 rounded-[20px] border border-border bg-surface-white p-5 shadow-card sm:p-8 lg:flex-row lg:gap-8">
+            <div class="flex flex-col gap-6 rounded-2xl border border-border bg-surface-white p-5 shadow-card sm:p-8 lg:flex-row lg:gap-8">
 
                 {{-- Kolom foto --}}
                 <div class="flex min-w-0 flex-1 flex-col gap-4">
-                    <div class="h-[240px] sm:h-[320px] lg:h-[400px] w-full overflow-hidden rounded-lg bg-surface-muted">
+                    <div data-image-frame class="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-gradient-to-br from-primary/10 via-accent/5 to-surface-muted lg:aspect-auto lg:h-[400px]">
                         @if ($item->image_url)
-                            <img src="{{ $item->image_url }}" alt="{{ $item->title }}" class="h-full w-full object-cover" />
+                            <img data-image-fallback src="{{ $item->image_url }}" alt="{{ $item->title }}" class="h-full w-full object-cover" />
+                            <div data-image-placeholder class="absolute inset-0 hidden items-center justify-center text-small font-medium text-text-muted">Foto tidak tersedia</div>
+                        @else
+                            <div data-image-placeholder class="absolute inset-0 flex items-center justify-center text-small font-medium text-text-muted">Foto tidak tersedia</div>
                         @endif
                     </div>
                     @if (!empty($item->thumbnails))
                         <div class="flex flex-wrap gap-3">
                             @foreach ($item->thumbnails as $i => $thumb)
-                                <button type="button" class="h-[60px] w-20 overflow-hidden rounded-sm border-2 {{ $i === 0 ? 'border-primary' : 'border-border' }}">
-                                    <img src="{{ $thumb }}" alt="" class="h-full w-full object-cover" />
+                                <button data-image-frame type="button" class="relative h-[60px] w-20 overflow-hidden rounded-lg border-2 {{ $i === 0 ? 'border-primary' : 'border-border' }}">
+                                    <img data-image-fallback src="{{ $thumb }}" alt="" class="h-full w-full object-cover" />
+                                    <span data-image-placeholder class="absolute inset-0 hidden items-center justify-center bg-surface-muted text-[9px] text-text-muted">Foto tidak tersedia</span>
                                 </button>
                             @endforeach
                         </div>
@@ -43,7 +47,7 @@
                     <div class="flex flex-col gap-3">
                         <div class="flex flex-wrap items-center gap-2">
                             <x-status-badge :status="$item->status" />
-                            <span class="rounded-md bg-primary/10 px-2.5 py-1 text-caption font-semibold uppercase text-primary">{{ $item->kategori }}</span>
+                            <span class="rounded-full bg-primary/10 px-3 py-1 text-caption font-bold uppercase tracking-wide text-primary">{{ $item->kategori }}</span>
                         </div>
                         <h1 class="break-words text-[24px] font-extrabold leading-tight text-text sm:text-[28px]">{{ $item->title }}</h1>
                     </div>

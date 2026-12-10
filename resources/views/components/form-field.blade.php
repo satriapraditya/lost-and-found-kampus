@@ -10,8 +10,9 @@
 ])
 
 @php
-    $inputBase = 'w-full rounded-sm border bg-surface-white px-4 py-3 text-label text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors';
+    $inputBase = 'w-full rounded-lg border bg-surface-white px-4 py-3 text-label text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
     $borderClass = $error ? 'border-danger-text' : 'border-border';
+    $errorId = $name . '-error';
 @endphp
 
 <div class="flex flex-col gap-1.5">
@@ -25,6 +26,7 @@
             name="{{ $name }}"
             placeholder="{{ $placeholder }}"
             @if ($required) required @endif
+            @if ($error) aria-invalid="true" aria-describedby="{{ $errorId }}" @endif
             rows="4"
             {{ $attributes->merge(['class' => $inputBase . ' ' . $borderClass . ' resize-none']) }}
         >{{ $value }}</textarea>
@@ -33,6 +35,7 @@
             id="{{ $name }}"
             name="{{ $name }}"
             @if ($required) required @endif
+            @if ($error) aria-invalid="true" aria-describedby="{{ $errorId }}" @endif
             {{ $attributes->merge(['class' => $inputBase . ' ' . $borderClass]) }}
         >
             <option value="" disabled {{ $value === '' ? 'selected' : '' }}>{{ $placeholder ?: 'Pilih ' . $label }}</option>
@@ -48,12 +51,13 @@
             placeholder="{{ $placeholder }}"
             value="{{ $value }}"
             @if ($required) required @endif
+            @if ($error) aria-invalid="true" aria-describedby="{{ $errorId }}" @endif
             {{ $attributes->merge(['class' => $inputBase . ' ' . $borderClass]) }}
         />
     @endif
 
     @if ($error)
-        <p class="text-small text-danger-text">{{ $error }}</p>
+        <p id="{{ $errorId }}" class="text-small font-medium text-danger-text">{{ $error }}</p>
     @endif
 </div>
 

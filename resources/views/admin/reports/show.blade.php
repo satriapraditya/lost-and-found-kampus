@@ -32,13 +32,14 @@
                 @if ($images->isNotEmpty())
                     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                         @foreach ($images as $image)
-                            <a href="{{ $imageUrl($image->image_path) }}" target="_blank" rel="noopener" class="block aspect-square overflow-hidden rounded-md border border-border bg-surface-muted">
-                                <img src="{{ $imageUrl($image->image_path) }}" alt="Foto {{ $report->item_name }}" class="h-full w-full object-cover">
+                            <a data-image-frame href="{{ $imageUrl($image->image_path) }}" target="_blank" rel="noopener" class="relative block aspect-square overflow-hidden rounded-lg border border-border bg-gradient-to-br from-primary/10 via-accent/5 to-surface-muted">
+                                <img data-image-fallback src="{{ $imageUrl($image->image_path) }}" alt="Foto {{ $report->item_name }}" class="h-full w-full object-cover">
+                                <span data-image-placeholder class="absolute inset-0 hidden items-center justify-center text-small font-medium text-text-muted">Foto tidak tersedia</span>
                             </a>
                         @endforeach
                     </div>
                 @else
-                    <div class="flex items-center justify-center gap-2 rounded-md border border-dashed border-border py-10 text-small text-text-muted">
+                    <div class="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-primary/20 bg-gradient-to-br from-surface-white to-primary/[0.04] py-10 text-small text-text-muted">
                         <x-admin.icon name="photo" />
                         Tidak ada foto.
                     </div>
@@ -203,7 +204,7 @@
                 @if ($report->user)
                     <div class="flex items-center gap-3">
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-small font-bold text-primary">
-                            {{ strtoupper(mb_substr($report->user->name, 0, 1)) }}
+                            {{ $report->user->initials }}
                         </div>
                         <div class="min-w-0 text-small">
                             <p class="truncate font-semibold text-text">{{ $report->user->name }}</p>

@@ -33,7 +33,7 @@
             <div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 
                 {{-- Panel laporan --}}
-                <div data-panel="laporan" class="flex flex-col gap-4 rounded-lg border border-border bg-surface-white p-5 shadow-card md:flex md:p-6">
+                <div data-panel="laporan" class="flex flex-col gap-4 rounded-xl border border-border bg-surface-white p-5 shadow-card md:flex md:p-6">
                     <div class="flex items-center justify-between gap-3">
                         <h2 class="text-card-title font-bold text-text">Laporan Temuan Saya</h2>
                         <span class="text-caption text-text-muted">Terakhir diperbarui hari ini</span>
@@ -44,10 +44,10 @@
                         @forelse ($reports as $report)
                             <a
                                 href="{{ route('barang.detail', $report->id) }}"
-                                class="flex items-center justify-between gap-3 rounded-md border border-surface-muted p-4 transition-colors hover:bg-surface"
+                                class="group flex items-center justify-between gap-3 rounded-xl border border-border p-4 transition-all hover:border-primary/25 hover:bg-primary/[0.03] hover:shadow-sm"
                             >
                                 <div class="flex min-w-0 items-center gap-3">
-                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface" aria-hidden="true">🔍</div>
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white" aria-hidden="true">🔍</div>
                                     <div class="min-w-0">
                                         <p class="truncate text-label font-bold text-text">{{ $report->title }}</p>
                                         <p class="text-caption text-text-muted">Diajukan pada: {{ $report->submitted_at->locale('id')->translatedFormat('d M Y') }}</p>
@@ -57,7 +57,7 @@
                             </a>
                         @empty
                             {{-- State: belum ada laporan --}}
-                            <div class="flex flex-col items-center gap-3 rounded-md border border-dashed border-border py-10 text-center">
+                            <div class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-surface px-4 py-10 text-center">
                                 <p class="text-label font-semibold text-text">Belum ada laporan temuan</p>
                                 <p class="text-small text-text-secondary">Laporan yang kamu kirim akan muncul di sini.</p>
                                 <x-button variant="primary" href="{{ route('lapor.create') }}">Laporkan Barang Temuan</x-button>
@@ -67,7 +67,7 @@
                 </div>
 
                 {{-- Panel klaim --}}
-                <div data-panel="klaim" class="hidden flex flex-col gap-4 rounded-lg border border-border bg-surface-white p-5 shadow-card md:flex md:p-6">
+                <div data-panel="klaim" class="hidden flex flex-col gap-4 rounded-xl border border-border bg-surface-white p-5 shadow-card md:flex md:p-6">
                     <div class="flex items-center justify-between gap-3">
                         <h2 class="text-card-title font-bold text-text">Permohonan Klaim Saya</h2>
                         <span class="text-caption text-text-muted">Dalam proses verifikasi</span>
@@ -78,10 +78,10 @@
                         @forelse ($claims as $claim)
                             <a
                                 href="{{ route('barang.detail', $claim->item_id) }}"
-                                class="flex items-center justify-between gap-3 rounded-md border border-surface-muted p-4 transition-colors hover:bg-surface"
+                                class="group flex items-center justify-between gap-3 rounded-xl border border-border p-4 transition-all hover:border-accent/40 hover:bg-accent/[0.04] hover:shadow-sm"
                             >
                                 <div class="flex min-w-0 items-center gap-3">
-                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface" aria-hidden="true">📝</div>
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-strong transition-colors group-hover:bg-accent group-hover:text-white" aria-hidden="true">📝</div>
                                     <div class="min-w-0">
                                         <p class="truncate text-label font-bold text-text">{{ $claim->title }}</p>
                                         <p class="text-caption text-text-muted">Diajukan pada: {{ $claim->submitted_at->locale('id')->translatedFormat('d M Y') }}</p>
@@ -91,7 +91,7 @@
                             </a>
                         @empty
                             {{-- State: belum ada klaim --}}
-                            <div class="flex flex-col items-center gap-3 rounded-md border border-dashed border-border py-10 text-center">
+                            <div class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-surface px-4 py-10 text-center">
                                 <p class="text-label font-semibold text-text">Belum ada klaim</p>
                                 <p class="text-small text-text-secondary">Cari barangmu di Beranda, lalu ajukan klaim.</p>
                                 <x-button variant="secondary" href="{{ route('beranda') }}">Cari di Beranda</x-button>

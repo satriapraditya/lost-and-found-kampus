@@ -18,6 +18,10 @@ export default {
           DEFAULT: token("primary"),
           hover: token("primary-hover"),
         },
+        accent: {
+          DEFAULT: token("accent"),
+          strong: token("accent-strong"),
+        },
         text: {
           DEFAULT: token("text"),
           secondary: token("text-secondary"),
@@ -34,6 +38,7 @@ export default {
         success: {
           bg: token("success-bg"),
           text: token("success-text"),
+          action: token("success-action"),
         },
         danger: {
           bg: token("danger-bg"),
@@ -59,12 +64,15 @@ export default {
         caption: "12px",
       },
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["Plus Jakarta Sans", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       borderRadius: {
         sm: "8px",
         md: "12px",
         lg: "16px",
+        xl: "20px",
+        "2xl": "24px",
+        "3xl": "28px",
         full: "999px",
       },
       boxShadow: {

@@ -19,12 +19,17 @@
     }
 @endphp
 
-<div class="flex flex-col overflow-hidden rounded-lg border border-border bg-surface-white shadow-card {{ $ringClass }} {{ $isUnavailable ? 'opacity-75' : '' }}">
-    <div class="h-[200px] w-full bg-surface-muted">
+<article class="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface-white shadow-card transition-all duration-200 {{ $ringClass }} {{ $isUnavailable ? 'opacity-75' : 'hover:-translate-y-1 hover:shadow-lg' }}">
+    <div data-image-frame class="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-primary/10 via-accent/5 to-surface-muted">
         @if ($imageUrl)
-            <img src="{{ $imageSrc }}" alt="{{ $title }}" class="h-full w-full object-cover" />
+            <img data-image-fallback src="{{ $imageSrc }}" alt="{{ $title }}" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+            <div data-image-placeholder class="absolute inset-0 hidden items-center justify-center bg-gradient-to-br from-primary/10 via-accent/5 to-surface-muted text-small font-medium text-text-muted">
+                Foto tidak tersedia
+            </div>
         @else
-            <div class="flex h-full w-full items-center justify-center text-text-muted text-caption">Tidak ada foto</div>
+            <div data-image-placeholder class="absolute inset-0 flex items-center justify-center text-small font-medium text-text-muted">
+                Foto tidak tersedia
+            </div>
         @endif
     </div>
 
@@ -48,12 +53,11 @@
             Sudah Diklaim
         </div>
     @else
-        <a href="{{ $href }}" class="flex items-center justify-between bg-surface-muted px-5 py-3 text-small font-semibold text-primary hover:bg-border transition-colors">
+        <a href="{{ $href }}" class="flex items-center justify-between border-t border-border bg-primary/5 px-5 py-3 text-small font-semibold text-primary transition-colors hover:bg-primary/10">
             Detail Selengkapnya
-            <span aria-hidden="true">→</span>
         </a>
     @endif
-</div>
+</article>
 
 {{--
     Contoh cara pakai di halaman index/beranda:

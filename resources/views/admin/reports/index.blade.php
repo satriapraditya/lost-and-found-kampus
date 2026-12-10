@@ -42,7 +42,8 @@
         </form>
 
         @if ($reports->isEmpty())
-            <div class="flex items-center justify-center rounded-md border border-dashed border-border py-12 text-small text-text-muted">
+            <div class="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-primary/20 bg-gradient-to-br from-surface-white to-primary/[0.04] px-4 py-12 text-center text-small text-text-muted">
+                <x-admin.icon name="document" class="h-6 w-6 text-primary/70" />
                 Tidak ada laporan yang cocok.
             </div>
         @else

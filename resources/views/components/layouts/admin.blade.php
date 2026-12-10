@@ -18,6 +18,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} — Admin Campus Find</title>
+    <x-brand-favicon />
+    <x-google-fonts />
     <x-theme-script />
     @vite(['resources/css/app.css', 'resources/js/admin.js'])
 </head>
@@ -28,7 +30,7 @@
     <div data-sidebar-overlay class="fixed inset-0 z-30 hidden bg-black/50 lg:hidden"></div>
 
     <div class="flex min-h-screen flex-col lg:pl-[260px]">
-        <header class="sticky top-0 z-20 flex h-[72px] items-center justify-between gap-4 border-b border-border bg-surface-white px-4 md:px-8">
+        <header class="sticky top-0 z-20 flex h-[72px] items-center justify-between gap-4 border-b border-border bg-surface-white/95 px-4 shadow-sm backdrop-blur-md md:px-8">
             <button type="button" data-sidebar-open class="rounded-sm p-2 text-text-secondary hover:bg-surface-muted lg:hidden" aria-label="Buka menu">
                 <x-admin.icon name="menu" />
             </button>
@@ -49,7 +51,7 @@
 
                 <div class="flex items-center gap-2.5 rounded-lg p-1.5">
                     <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-small font-bold text-white">
-                        {{ strtoupper(mb_substr(auth()->user()->name ?? 'Admin', 0, 1)) }}
+                        {{ auth()->user()->initials ?? 'A' }}
                     </div>
                     <div class="hidden flex-col leading-tight sm:flex">
                         <span class="text-[14px] font-semibold text-text">{{ auth()->user()->name ?? 'Admin' }}</span>
@@ -70,7 +72,7 @@
             <div class="mx-auto flex max-w-[1280px] flex-col gap-6">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div class="flex flex-col gap-1.5">
-                        <h1 class="text-[24px] font-extrabold text-text">{{ $title }}</h1>
+                        <h1 class="text-[24px] font-extrabold tracking-tight text-text">{{ $title }}</h1>
                         @if ($subtitle)
                             <p class="text-label text-text-secondary">{{ $subtitle }}</p>
                         @endif

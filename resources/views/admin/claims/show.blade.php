@@ -54,10 +54,13 @@
                 <section class="{{ $card }}">
                     <div class="flex items-start justify-between gap-3">
                         <h2 class="text-card-title font-bold text-text">Data Laporan</h2>
-                        <x-button variant="ghost" :href="route($reportRoute, $report)" class="!px-2 !py-1">Buka →</x-button>
+                        <x-button variant="ghost" :href="route($reportRoute, $report)" class="!px-2 !py-1">Buka</x-button>
                     </div>
                     @if ($imageUrl)
-                        <img src="{{ $imageUrl }}" alt="Foto {{ $report->item_name }}" class="aspect-video w-full rounded-md border border-border object-cover">
+                        <div data-image-frame class="relative aspect-video overflow-hidden rounded-lg bg-gradient-to-br from-primary/10 via-accent/5 to-surface-muted">
+                            <img data-image-fallback src="{{ $imageUrl }}" alt="Foto {{ $report->item_name }}" class="h-full w-full object-cover">
+                            <div data-image-placeholder class="absolute inset-0 hidden items-center justify-center text-small font-medium text-text-muted">Foto tidak tersedia</div>
+                        </div>
                     @endif
                     <dl class="flex flex-col gap-4 text-small">
                         <div>
@@ -177,7 +180,7 @@
                 <h2 class="text-card-title font-bold text-text">Pengklaim</h2>
                 <div class="flex items-center gap-3">
                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-small font-bold text-primary">
-                        {{ strtoupper(mb_substr($claim->user->name ?? '?', 0, 1)) }}
+                        {{ $claim->user->initials ?? '?' }}
                     </div>
                     <div class="min-w-0 text-small">
                         <p class="truncate font-semibold text-text">{{ $claim->user->name ?? '—' }}</p>

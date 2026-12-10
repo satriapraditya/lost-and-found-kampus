@@ -6,14 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Masuk - Campus Find</title>
+    <x-brand-favicon />
+    <x-google-fonts />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-slate-50 font-sans text-slate-900 antialiased">
+<body data-auth-page class="auth-page min-h-screen font-sans text-slate-900 antialiased">
 
     {{-- Navbar Minimal --}}
-    <header class="w-full border-b border-slate-200 bg-white">
+    <header class="auth-glass-header w-full border-b">
 
         <div
             class="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -23,35 +25,20 @@
                 href="{{ route('beranda') }}"
                 class="flex items-center gap-2.5"
             >
-
-                <div
-                    class="flex h-8 w-8 items-center justify-center rounded-md bg-violet-600"
-                >
-                    <span
-                        class="text-white text-sm"
-                        aria-hidden="true"
-                    >
-                        🔍
-                    </span>
-                </div>
-
-                <span class="font-extrabold text-slate-900">
-                    Campus Find
+                <x-brand-mark class="h-8 w-8 shrink-0" />
+                <span class="flex flex-col leading-tight">
+                    <span class="font-extrabold text-white">Campus Find</span>
+                    <span class="text-[10px] font-semibold tracking-wider text-cyan-100/90">LOST &amp; FOUND</span>
                 </span>
-
             </a>
 
 
             {{-- Kembali ke Beranda --}}
             <a
                 href="{{ route('beranda') }}"
-                class="flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-violet-600"
+                class="rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:px-4 sm:text-sm"
             >
-
-                <span>&larr;</span>
-
                 Kembali ke Beranda
-
             </a>
 
         </div>
@@ -61,12 +48,14 @@
 
     {{-- Form Container --}}
     <main
-        class="flex min-h-[calc(100vh-72px)] flex-col items-center justify-center p-4"
+        class="flex min-h-[calc(100vh-72px)] items-center justify-center p-4 sm:p-8"
     >
-
         <div
-            class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
+            class="auth-glass-card grid w-full max-w-lg overflow-hidden rounded-3xl border lg:max-w-6xl lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
         >
+            <x-auth-campus-panel />
+            <section class="auth-form-panel p-6 sm:p-8 lg:p-10">
+                <div class="mx-auto w-full max-w-md">
 
             {{-- Judul --}}
             <div class="mb-8 text-center">
@@ -95,7 +84,7 @@
                     type="button"
                     id="userTab"
                     onclick="switchRole('user')"
-                    class="rounded-md bg-violet-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition"
+                    class="rounded-md bg-primary px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition"
                 >
                      User
                 </button>
@@ -106,18 +95,18 @@
                     type="button"
                     id="adminTab"
                     onclick="switchRole('admin')"
-                    class="rounded-md px-3 py-2.5 text-sm font-semibold text-slate-500 transition hover:text-violet-600"
+                    class="rounded-md px-3 py-2.5 text-sm font-semibold text-slate-500 transition hover:text-primary"
                 >
                     Administrator
                 </button>
 
             </div>
 
-            <form action="#" method="POST" class="space-y-5">
+            <form action="{{ route('login.store') }}" method="POST" class="space-y-5">
                 @csrf
 
                 @if ($errors->any())
-                    <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div role="alert" class="rounded-lg border border-danger-text/20 bg-danger-bg px-4 py-3 text-sm text-danger-text">
                         {{ $errors->first() }}
                     </div>
                 @endif
@@ -128,13 +117,13 @@
                     type="hidden"
                     name="role"
                     id="role"
-                    value="user"
+                    value="{{ old('role', $activeRole) }}"
                 >
 
 
                 {{-- Email / NIM --}}
                 <div>
-                    <label for="identifier" class="block text-sm font-semibold text-slate-700 mb-1">Email Kampus / NIM</label>
+                    <label id="identifierLabel" for="identifier" class="block text-sm font-semibold text-slate-700 mb-1">Email Kampus / NIM</label>
                     <input id="identifier" name="identifier" type="text" value="{{ old('identifier') }}" required placeholder="mahasiswa@kampus.ac.id atau 240511..." 
                            class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500">
                 </div>
@@ -167,7 +156,7 @@
                         <button
                             type="button"
                             onclick="togglePassword()"
-                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-violet-600"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary"
                         >
 
                             <svg
@@ -212,7 +201,7 @@
                         <input
                             type="checkbox"
                             name="remember"
-                            class="h-4 w-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500"
+                            class="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary"
                         >
 
                         <span class="text-sm text-slate-600">
@@ -220,7 +209,7 @@
                         </span>
 
                     </label>
-                    <a href="#" class="text-sm font-semibold text-violet-600 hover:text-violet-700 underline-offset-2 hover:underline">Lupa Kata Sandi?</a>
+                    <a href="#" class="text-sm font-semibold text-primary hover:text-primary-hover underline-offset-2 hover:underline">Lupa Kata Sandi?</a>
                 </div>
 
 
@@ -228,7 +217,7 @@
                 <button
                     type="submit"
                     id="loginButton"
-                    class="w-full rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2"
+                    class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-px hover:bg-primary-hover hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                 >
                     Masuk
                 </button>
@@ -246,15 +235,16 @@
 
                 <a
                     href="{{ route('register') }}"
-                    class="font-semibold text-violet-600 hover:text-violet-700 hover:underline"
+                    class="font-semibold text-primary hover:text-primary-hover hover:underline"
                 >
                     Daftar Sekarang
                 </a>
 
             </div>
 
+                </div>
+            </section>
         </div>
-
     </main>
 
 
@@ -302,12 +292,12 @@
 
                 // Tab User aktif
                 userTab.className =
-                    "rounded-md bg-violet-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition";
+                    "rounded-md bg-primary px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition";
 
 
                 // Tab Admin tidak aktif
                 adminTab.className =
-                    "rounded-md px-3 py-2.5 text-sm font-semibold text-slate-500 transition hover:text-violet-600";
+                    "rounded-md px-3 py-2.5 text-sm font-semibold text-slate-500 transition hover:text-primary";
 
 
                 // Label kembali seperti login lama
@@ -344,12 +334,12 @@
 
                 // Tab Admin aktif
                 adminTab.className =
-                    "rounded-md bg-violet-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition";
+                    "rounded-md bg-primary px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition";
 
 
                 // Tab User tidak aktif
                 userTab.className =
-                    "rounded-md px-3 py-2.5 text-sm font-semibold text-slate-500 transition hover:text-violet-600";
+                    "rounded-md px-3 py-2.5 text-sm font-semibold text-slate-500 transition hover:text-primary";
 
 
                 // Ubah label
@@ -399,7 +389,7 @@
         }
 
         // Setelah gagal login, buka lagi tab yang tadi dipilih
-        @if (old('role') === 'admin')
+        @if (old('role', $activeRole) === 'admin')
             switchRole('admin');
         @endif
 

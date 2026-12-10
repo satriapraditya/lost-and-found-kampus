@@ -11,7 +11,7 @@
 
         <div class="space-y-3">
             @forelse ($notifications as $notification)
-                <article class="flex flex-col gap-3 rounded-lg sm:flex-row sm:items-start sm:justify-between sm:gap-4 border border-border {{ $notification->read_at ? 'bg-surface-white' : 'bg-primary/5' }} p-4 sm:p-5">
+                <article class="flex flex-col gap-3 rounded-xl border border-border {{ $notification->read_at ? 'bg-surface-white' : 'bg-primary/5 ring-1 ring-primary/10' }} p-4 shadow-card transition-shadow hover:shadow-md sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:p-5">
                     <div class="min-w-0 break-words">
                         <h2 class="font-bold text-text">{{ $notification->title }}</h2>
                         <p class="mt-1 text-sm text-text-secondary">{{ $notification->message }}</p>
@@ -23,14 +23,18 @@
                         <form method="POST" action="{{ route('notifications.read', $notification) }}">
                             @csrf
                             @method('PATCH')
-                            <button type="submit" class="whitespace-nowrap text-sm font-semibold text-primary">Tandai dibaca</button>
+                            <button type="submit" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10">Tandai dibaca</button>
                         </form>
                     @else
                         <span class="whitespace-nowrap text-xs text-text-muted">Sudah dibaca</span>
                     @endif
                 </article>
             @empty
-                <p class="rounded-lg border border-dashed border-border p-8 text-center text-text-secondary">Belum ada notifikasi.</p>
+                <div class="rounded-xl border border-dashed border-border bg-surface-white px-6 py-12 text-center shadow-sm">
+                    <span class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-xl text-primary" aria-hidden="true">🔔</span>
+                    <p class="font-semibold text-text">Belum ada notifikasi</p>
+                    <p class="mt-1 text-small text-text-secondary">Pembaruan laporan dan klaim akan muncul di sini.</p>
+                </div>
             @endforelse
         </div>
 

@@ -10,12 +10,10 @@
     Layar lebar (lg ke atas): tampilan sesuai Figma.
     Layar kecil: menu, tombol Admin, dan Keluar pindah ke panel ☰.
 --}}
-<header class="relative w-full border-b border-border bg-surface-white">
+<header class="sticky top-0 z-30 w-full border-b border-border bg-surface-white/95 shadow-sm backdrop-blur-md">
     <div class="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8 lg:px-20">
         <a href="{{ route('beranda') }}" class="flex shrink-0 items-center gap-2.5">
-            <div class="flex h-10 w-10 items-center justify-center rounded-md bg-primary">
-                <span class="text-white text-lg" aria-hidden="true">🔍</span>
-            </div>
+            <x-brand-mark class="h-10 w-10 shrink-0" />
             <div class="flex flex-col leading-tight">
                 <span class="text-h3 font-extrabold text-text">Campus Find</span>
                 <span class="text-[11px] font-medium tracking-wide text-primary">LOST &amp; FOUND</span>
@@ -30,7 +28,8 @@
                 @endphp
                 <a
                     href="{{ route($link['route']) }}"
-                    class="relative flex h-full items-center text-label {{ $isActive ? 'font-semibold text-primary' : 'font-medium text-text-secondary hover:text-text' }}"
+                    @if ($isActive) aria-current="page" @endif
+                    class="relative flex h-full items-center text-label transition-colors {{ $isActive ? 'font-semibold text-primary' : 'font-medium text-text-secondary hover:text-primary' }}"
                 >
                     {{ $link['label'] }}
                     @if ($isActive)
@@ -53,7 +52,9 @@
                 </a>
 
                 <a href="#" class="flex min-w-0 items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-surface-muted lg:-mr-1.5" title="Profil Saya">
-                    <div class="h-9 w-9 shrink-0 rounded-full bg-surface-muted"></div>
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-small font-bold text-primary">
+                        {{ auth()->user()->initials }}
+                    </div>
                     <div class="hidden min-w-0 flex-col leading-tight sm:flex">
                         <span class="max-w-[200px] truncate text-[14px] font-semibold text-text">{{ auth()->user()->name }}</span>
                         <span class="text-[11px] text-text-secondary">NIM. {{ auth()->user()->nim ?? '—' }}</span>
@@ -74,7 +75,7 @@
                     </div>
                     <div class="hidden flex-col leading-tight sm:flex">
                         <span class="text-[14px] font-semibold text-text">Pengguna Tamu</span>
-                        <span class="text-[11px] text-primary font-medium">Klik untuk Masuk &rarr;</span>
+                        <span class="text-[11px] text-primary font-medium">Klik untuk Masuk</span>
                     </div>
                 </a>
             @endauth
@@ -109,9 +110,14 @@
 
             @auth
                 <div class="mt-2 flex flex-col border-t border-border pt-2">
-                    <p class="px-3 py-2 text-small text-text-muted sm:hidden">
-                        Masuk sebagai <span class="font-semibold text-text">{{ auth()->user()->name }}</span>
-                    </p>
+                    <div class="flex items-center gap-2 px-3 py-2 sm:hidden">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-caption font-bold text-primary" aria-hidden="true">
+                            {{ auth()->user()->initials }}
+                        </span>
+                        <p class="text-small text-text-muted">
+                            Masuk sebagai <span class="font-semibold text-text">{{ auth()->user()->name }}</span>
+                        </p>
+                    </div>
                     @if (auth()->user()->role === 'admin')
                         <a href="{{ route('admin.index') }}" class="rounded-sm px-3 py-3 text-label font-semibold text-primary hover:bg-surface-muted">Panel Admin</a>
                     @endif
@@ -122,7 +128,7 @@
                 </div>
             @else
                 <div class="mt-2 border-t border-border pt-2 sm:hidden">
-                    <a href="{{ route('login') }}" class="block rounded-sm px-3 py-3 text-label font-semibold text-primary hover:bg-surface-muted">Masuk &rarr;</a>
+                    <a href="{{ route('login') }}" class="block rounded-sm px-3 py-3 text-label font-semibold text-primary hover:bg-surface-muted">Masuk</a>
                 </div>
             @endauth
         </div>

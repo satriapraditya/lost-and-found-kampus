@@ -14,6 +14,17 @@ class ReportController extends Controller
 {
     public function index(Request $request)
     {
+        $sort = $request->validate([
+            'sort' => 'nullable|in:terbaru,terlama,nama_az,nama_za',
+        ])['sort'] ?? 'terbaru';
+
+        [$sortColumn, $sortDirection] = match ($sort) {
+            'terlama' => ['created_at', 'asc'],
+            'nama_az' => ['item_name', 'asc'],
+            'nama_za' => ['item_name', 'desc'],
+            default => ['created_at', 'desc'],
+        };
+
         $items = Report::query()
             ->with(['category', 'location', 'images'])
             ->where('status', 'approved')
@@ -28,14 +39,15 @@ class ReportController extends Controller
             ->when($request->filled('kategori') && $request->input('kategori') !== 'semua', function ($query) use ($request) {
                 $query->whereHas('category', fn ($category) => $category->where('name', $request->input('kategori')));
             })
-            ->latest()
+            ->orderBy($sortColumn, $sortDirection)
+            ->orderBy('id', 'desc')
             ->paginate(9)
             ->withQueryString()
             ->through(fn (Report $report) => $this->toCard($report));
 
         $categories = Category::query()->orderBy('name')->get();
 
-        return view('pages.beranda', compact('items', 'categories'));
+        return view('pages.beranda', compact('items', 'categories', 'sort'));
     }
 
     public function show(Report $report)

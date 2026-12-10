@@ -70,7 +70,8 @@
             </div>
 
             @if ($categories->isEmpty())
-                <div class="flex flex-1 items-center justify-center rounded-md border border-dashed border-border py-12 text-small text-text-muted">
+                <div class="flex flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-primary/20 bg-gradient-to-br from-surface-white to-primary/[0.04] px-4 py-12 text-center text-small text-text-muted">
+                    <x-admin.icon name="box" class="h-6 w-6 text-primary/70" />
                     Belum ada data laporan.
                 </div>
             @else
@@ -130,7 +131,8 @@
                     </div>
                 </div>
             @empty
-                <div class="flex flex-1 items-center justify-center rounded-md border border-dashed border-border py-12 text-small text-text-muted">
+                <div class="flex flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-primary/20 bg-gradient-to-br from-surface-white to-primary/[0.04] px-4 py-12 text-center text-small text-text-muted">
+                    <x-admin.icon name="search" class="h-6 w-6 text-primary/70" />
                     Belum ada data lokasi.
                 </div>
             @endforelse
@@ -142,11 +144,12 @@
                     <h2 class="text-card-title font-bold text-text">Laporan Terbaru</h2>
                     <p class="text-caption text-text-muted">5 laporan yang terakhir masuk</p>
                 </div>
-                <x-button variant="ghost" :href="route('admin.statistics')">Lihat semua →</x-button>
+                <x-button variant="ghost" :href="route('admin.statistics')">Lihat semua</x-button>
             </div>
 
             @if ($latestReports->isEmpty())
-                <div class="flex items-center justify-center rounded-md border border-dashed border-border py-12 text-small text-text-muted">
+                <div class="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-primary/20 bg-gradient-to-br from-surface-white to-primary/[0.04] py-12 text-center text-small text-text-muted">
+                    <x-admin.icon name="document" class="h-6 w-6 text-primary/70" />
                     Belum ada laporan masuk.
                 </div>
             @else

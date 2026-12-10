@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Masuk - Campus Find</title>
+    <x-brand-favicon />
+    <x-google-fonts />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -16,9 +18,7 @@
         <div class="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
             <a href="{{ route('beranda') }}" class="flex items-center gap-2.5">
-                <div class="flex h-8 w-8 items-center justify-center rounded-md bg-violet-600">
-                    <span class="text-white text-sm" aria-hidden="true">🔍</span>
-                </div>
+                <x-brand-mark class="h-8 w-8 shrink-0" />
 
                 <span class="font-extrabold text-slate-900">
                     Campus Find
@@ -26,9 +26,7 @@
             </a>
 
             <a href="{{ route('beranda') }}"
-               class="flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-violet-600">
-
-                <span>&larr;</span>
+               class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-violet-600">
                 Kembali ke Beranda
             </a>
 

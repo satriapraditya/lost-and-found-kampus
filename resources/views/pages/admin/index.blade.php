@@ -6,13 +6,16 @@
         </div>
 
         @if (session('success'))
-            <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800" role="status">{{ session('success') }}</div>
+            <div class="rounded-xl border border-success-text/20 bg-success-bg p-4 font-medium text-success-text shadow-sm" role="status">{{ session('success') }}</div>
         @endif
 
         <section class="space-y-4">
-            <h2 class="text-xl font-bold text-text">Laporan menunggu ({{ $reports->count() }})</h2>
+            <div class="flex items-end justify-between gap-3">
+                <h2 class="text-xl font-extrabold tracking-tight text-text">Laporan menunggu</h2>
+                <span class="rounded-full bg-warning-bg px-3 py-1 text-caption font-bold text-warning-text">{{ $reports->count() }} laporan</span>
+            </div>
             @forelse ($reports as $report)
-                <article class="space-y-4 rounded-lg border border-border bg-white p-5 shadow-card">
+                <article class="space-y-4 rounded-xl border border-border bg-surface-white p-5 shadow-card">
                     <div class="flex flex-wrap justify-between gap-4">
                         <div>
                             <h3 class="font-bold">{{ $report->item_name }}</h3>
@@ -20,7 +23,10 @@
                             <p class="mt-2 text-sm">{{ $report->description }}</p>
                             <p class="mt-1 text-xs text-text-secondary">Tanggal ditemukan: {{ $report->event_date->format('d-m-Y') }} · WhatsApp: {{ $report->user->phone ?? 'Belum diisi' }}</p>
                             @if ($report->images->isNotEmpty())
-                                <img src="{{ \Illuminate\Support\Facades\Storage::url($report->images->first()->image_path) }}" alt="Foto {{ $report->item_name }}" class="mt-3 h-28 rounded object-cover">
+                                <div data-image-frame class="relative mt-3 h-28 w-40 overflow-hidden rounded-lg bg-gradient-to-br from-primary/10 via-accent/5 to-surface-muted">
+                                    <img data-image-fallback src="{{ \Illuminate\Support\Facades\Storage::url($report->images->first()->image_path) }}" alt="Foto {{ $report->item_name }}" class="h-full w-full object-cover">
+                                    <span data-image-placeholder class="absolute inset-0 hidden items-center justify-center text-caption text-text-muted">Foto tidak tersedia</span>
+                                </div>
                             @endif
                         </div>
                         <a class="text-sm font-semibold text-primary" href="{{ route('barang.detail', $report) }}">Lihat laporan</a>
@@ -31,19 +37,22 @@
                         <label class="min-w-[240px] flex-1 text-sm">Catatan
                             <input name="note" maxlength="2000" class="mt-1 w-full rounded border border-border px-3 py-2">
                         </label>
-                        <button name="status" value="approved" class="rounded bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">Setujui</button>
-                        <button name="status" value="rejected" class="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white">Tolak</button>
+                        <x-button type="submit" name="status" value="approved" variant="success">Setujui</x-button>
+                        <x-button type="submit" name="status" value="rejected" variant="danger">Tolak</x-button>
                     </form>
                 </article>
             @empty
-                <p class="rounded-lg border border-dashed border-border p-5 text-text-secondary">Tidak ada laporan yang menunggu tinjauan.</p>
+                <p class="rounded-xl border border-dashed border-primary/20 bg-surface-white px-5 py-8 text-center text-text-secondary shadow-sm">Tidak ada laporan yang menunggu tinjauan.</p>
             @endforelse
         </section>
 
         <section class="space-y-4">
-            <h2 class="text-xl font-bold text-text">Klaim aktif ({{ $claims->count() }})</h2>
+            <div class="flex items-end justify-between gap-3">
+                <h2 class="text-xl font-extrabold tracking-tight text-text">Klaim aktif</h2>
+                <span class="rounded-full bg-primary/10 px-3 py-1 text-caption font-bold text-primary">{{ $claims->count() }} klaim</span>
+            </div>
             @forelse ($claims as $claim)
-                <article class="space-y-4 rounded-lg border border-border bg-white p-5 shadow-card">
+                <article class="space-y-4 rounded-xl border border-border bg-surface-white p-5 shadow-card">
                     <div>
                         <h3 class="font-bold">{{ $claim->report->item_name }}</h3>
                         <p class="text-sm text-text-secondary">Pengklaim: {{ $claim->user->name }} ({{ $claim->user->email }}) · WhatsApp {{ $claim->whatsapp }}</p>
@@ -59,15 +68,15 @@
                             <input name="note" maxlength="2000" class="mt-1 w-full rounded border border-border px-3 py-2">
                         </label>
                         @if ($claim->status === 'pending')
-                            <button name="status" value="approved" class="rounded bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">Setujui klaim</button>
-                            <button name="status" value="rejected" class="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white">Tolak klaim</button>
+                            <x-button type="submit" name="status" value="approved" variant="success">Setujui klaim</x-button>
+                            <x-button type="submit" name="status" value="rejected" variant="danger">Tolak klaim</x-button>
                         @else
-                            <button name="status" value="completed" class="rounded bg-violet-600 px-4 py-2 text-sm font-semibold text-white">Tandai barang diserahkan</button>
+                            <x-button type="submit" name="status" value="completed" variant="primary">Tandai barang diserahkan</x-button>
                         @endif
                     </form>
                 </article>
             @empty
-                <p class="rounded-lg border border-dashed border-border p-5 text-text-secondary">Tidak ada klaim aktif.</p>
+                <p class="rounded-xl border border-dashed border-primary/20 bg-surface-white px-5 py-8 text-center text-text-secondary shadow-sm">Tidak ada klaim aktif.</p>
             @endforelse
         </section>
     </main>

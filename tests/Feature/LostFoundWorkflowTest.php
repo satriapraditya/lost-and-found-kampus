@@ -32,6 +32,7 @@ class LostFoundWorkflowTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'terms' => '1',
+            'role' => 'admin',
         ])->assertRedirect(route('beranda'));
 
         $this->assertAuthenticated();
@@ -43,6 +44,7 @@ class LostFoundWorkflowTest extends TestCase
         $this->post(route('login.store'), [
             'identifier' => '20260001',
             'password' => 'password123',
+            'role' => 'user',
         ])->assertRedirect(route('beranda'));
 
         $this->assertAuthenticated();

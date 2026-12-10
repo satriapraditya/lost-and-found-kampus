@@ -1,15 +1,26 @@
 <x-layouts.app title="Beranda" active="beranda">
 
     {{-- Hero + Search + Filter --}}
-    <section class="w-full border-b border-border bg-surface-white px-4 pb-8 pt-8 sm:px-8 sm:pt-10 lg:px-20 lg:pb-10 lg:pt-14">
-        <div class="mx-auto flex max-w-[1280px] flex-col gap-6">
+    <section class="relative isolate w-full overflow-hidden border-b border-border bg-slate-950 px-4 pb-10 pt-10 sm:px-8 sm:pb-12 sm:pt-14 lg:px-20 lg:pb-14 lg:pt-16">
+        <img
+            src="{{ asset('images/campus-find-hero.png') }}"
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-[center_42%]"
+        >
+        <div aria-hidden="true" class="home-hero-shade pointer-events-none absolute inset-0 z-10"></div>
+        <div class="relative z-20 mx-auto flex max-w-[1280px] flex-col gap-6">
 
             <div class="flex max-w-[720px] flex-col gap-3">
-                <h1 class="text-[28px] font-extrabold sm:text-hero leading-tight text-text">
+                <span class="inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-surface-white/90 px-3 py-1 text-caption font-bold uppercase tracking-[0.12em] text-accent-strong shadow-sm">
+                    <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+                    Lost &amp; Found Universitas Negeri Yogyakarta
+                </span>
+                <h1 class="text-[28px] font-extrabold leading-tight text-white sm:text-hero">
                     Temukan Kembali Barang Anda yang Hilang
                 </h1>
 
-                <p class="text-body leading-relaxed text-text-secondary">
+                <p class="text-body leading-relaxed text-white/85">
                     Campus Find adalah layanan lost &amp; found digital untuk seluruh
                     civitas akademika. Kehilangan barang di kampus? Cari di daftar
                     barang temuan, atau laporkan barang yang Anda temukan lengkap
@@ -23,13 +34,14 @@
             <form
                 method="GET"
                 action="{{ route('beranda') }}"
-                class="flex h-14 w-full max-w-[800px] items-center gap-2 rounded-lg border border-border bg-surface pl-4 pr-2 sm:gap-3 sm:px-5"
+                class="flex h-14 w-full max-w-[800px] items-center gap-2 rounded-2xl border border-white/70 bg-surface-white/95 pl-4 pr-2 shadow-lg shadow-slate-950/20 ring-1 ring-white/40 transition focus-within:border-primary/40 focus-within:ring-4 focus-within:ring-primary/20 sm:gap-3 sm:px-5"
             >
                 <input
                     type="hidden"
                     name="kategori"
                     value="{{ request('kategori', 'semua') }}"
                 />
+                <input type="hidden" name="sort" value="{{ $sort }}">
 
                 <span aria-hidden="true" class="text-text-muted">🔍</span>
 
@@ -39,7 +51,7 @@
                     value="{{ request('q') }}"
                     placeholder='Cari barang (contoh: "Kunci", "iPhone", "Dompet")...'
                     aria-label="Cari barang"
-                    class="min-w-0 flex-1 bg-transparent text-body text-text placeholder:text-text-muted focus:outline-none"
+                    class="min-w-0 flex-1 border-0 bg-transparent text-body text-text shadow-none focus:border-0 focus:outline-none focus:ring-0"
                 />
 
                 <x-button type="submit" variant="primary">
@@ -49,7 +61,7 @@
 
             {{-- Filter kategori --}}
             <div class="flex flex-wrap items-center gap-2">
-                <span class="text-label font-semibold text-text-secondary">
+                <span class="text-label font-semibold text-white/85">
                     Kategori:
                 </span>
 
@@ -62,11 +74,12 @@
                     href="{{ route('beranda', array_filter([
                         'kategori' => 'semua',
                         'q' => $searchQuery,
+                        'sort' => $sort,
                     ], fn ($value) => $value !== null && $value !== '')) }}"
                     @if ($activeCategory === 'semua')
                         aria-current="page"
                     @endif
-                    class="rounded-full px-4 py-2 text-small font-semibold {{ $activeCategory === 'semua' ? 'bg-primary text-white' : 'border border-border bg-surface-white text-text-secondary hover:bg-surface-muted' }}"
+                    class="home-hero-filter rounded-full px-4 py-2 text-small font-bold transition-all {{ $activeCategory === 'semua' ? 'shadow-sm shadow-slate-950/20' : '' }}"
                 >
                     Semua
                 </a>
@@ -81,11 +94,12 @@
                         href="{{ route('beranda', array_filter([
                             'kategori' => $categoryName,
                             'q' => $searchQuery,
+                            'sort' => $sort,
                         ], fn ($value) => $value !== null && $value !== '')) }}"
                         @if ($isActive)
                             aria-current="page"
                         @endif
-                        class="rounded-full px-4 py-2 text-small font-semibold {{ $isActive ? 'bg-primary text-white' : 'border border-border bg-surface-white text-text-secondary hover:bg-surface-muted' }}"
+                        class="home-hero-filter rounded-full px-4 py-2 text-small font-bold transition-all {{ $isActive ? 'shadow-sm shadow-slate-950/20' : '' }}"
                     >
                         {{ $category->name }}
                     </a>
@@ -101,15 +115,26 @@
 
             <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <h2 class="text-h2 font-bold text-text">
-                    Semua Laporan Temuan Terbaru
+                    Semua Laporan Temuan
                 </h2>
 
-                <div class="flex items-center gap-2 text-label text-text-secondary">
-                    <span>Urutkan:</span>
-                    <span class="font-semibold text-primary">
-                        Terbaru
-                    </span>
-                </div>
+                <form method="GET" action="{{ route('beranda') }}" class="flex items-center gap-2 text-label text-text-secondary">
+                    <input type="hidden" name="q" value="{{ request('q') }}">
+                    <input type="hidden" name="kategori" value="{{ request('kategori', 'semua') }}">
+                    <label for="sort" class="font-semibold">Urutkan:</label>
+                    <select
+                        id="sort"
+                        name="sort"
+                        aria-label="Urutkan daftar barang"
+                        onchange="this.form.submit()"
+                        class="min-w-36 rounded-xl border border-border bg-surface-white px-3 py-2 text-small font-semibold text-primary shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/10"
+                    >
+                        <option value="terbaru" @selected($sort === 'terbaru')>Terbaru</option>
+                        <option value="terlama" @selected($sort === 'terlama')>Terlama</option>
+                        <option value="nama_az" @selected($sort === 'nama_az')>Nama A-Z</option>
+                        <option value="nama_za" @selected($sort === 'nama_za')>Nama Z-A</option>
+                    </select>
+                </form>
             </div>
 
             @php
@@ -134,8 +159,8 @@
                 </div>
             @empty
                 {{-- Tampilan ketika tidak ada hasil --}}
-                <div class="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border py-16 text-center">
-                    <span class="text-3xl" aria-hidden="true">🔎</span>
+                <div class="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-primary/20 bg-gradient-to-br from-surface-white to-primary/[0.04] px-4 py-16 text-center shadow-sm">
+                    <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-2xl text-primary" aria-hidden="true">🔎</span>
 
                     <p class="text-label font-semibold text-text">
                         Belum ada barang temuan yang cocok
@@ -185,8 +210,8 @@
 
             <ol class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($steps as $i => $step)
-                    <li class="flex flex-col gap-3 rounded-lg border border-border bg-surface-white p-6">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-label font-bold text-white" aria-hidden="true">
+                    <li class="group flex flex-col gap-3 rounded-xl border border-border bg-surface-white p-6 shadow-card transition-all hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary text-label font-extrabold" aria-hidden="true">
                             {{ $i + 1 }}
                         </span>
                         <h3 class="text-card-title font-bold text-text">
