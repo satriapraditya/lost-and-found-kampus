@@ -1,14 +1,10 @@
 @php
     use App\Http\Controllers\Admin\ClaimController;
     use App\Services\ReportStatistics;
-    use Illuminate\Support\Facades\Storage;
-    use Illuminate\Support\Str;
 
     $report = $claim->report;
     $image = $report->images->sortByDesc('is_primary')->first();
-    $imageUrl = $image
-        ? (Str::startsWith($image->image_path, ['http://', 'https://']) ? $image->image_path : Storage::disk('public')->url($image->image_path))
-        : null;
+    $imageUrl = $image?->url;
     $reportRoute = $report->type === 'lost' ? 'admin.lost.show' : 'admin.found.show';
     $card = 'flex flex-col gap-4 rounded-lg border border-border bg-surface-white p-5 shadow-card md:p-6';
     $textareaClass = 'w-full resize-none rounded-sm border border-border bg-surface-white px-3 py-2.5 text-small text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20';

@@ -31,4 +31,10 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'supabase' => [
+        'url' => env('SUPABASE_URL'),
+        'storage_bucket' => env('SUPABASE_STORAGE_BUCKET', 'reports'),
+        'secret_key' => env('SUPABASE_SECRET_KEY'),
+    ],
+
 ];

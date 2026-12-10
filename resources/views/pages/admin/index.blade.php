@@ -24,7 +24,7 @@
                             <p class="mt-1 text-xs text-text-secondary">Tanggal ditemukan: {{ $report->event_date->format('d-m-Y') }} · WhatsApp: {{ $report->user->phone ?? 'Belum diisi' }}</p>
                             @if ($report->images->isNotEmpty())
                                 <div data-image-frame class="relative mt-3 h-28 w-40 overflow-hidden rounded-lg bg-gradient-to-br from-primary/10 via-accent/5 to-surface-muted">
-                                    <img data-image-fallback src="{{ \Illuminate\Support\Facades\Storage::url($report->images->first()->image_path) }}" alt="Foto {{ $report->item_name }}" class="h-full w-full object-cover">
+                                    <img data-image-fallback src="{{ $report->images->sortByDesc('is_primary')->first()->url }}" alt="Foto {{ $report->item_name }}" class="h-full w-full object-cover">
                                     <span data-image-placeholder class="absolute inset-0 hidden items-center justify-center text-caption text-text-muted">Foto tidak tersedia</span>
                                 </div>
                             @endif

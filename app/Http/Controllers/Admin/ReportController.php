@@ -8,9 +8,9 @@ use App\Models\Notification;
 use App\Models\Report;
 use App\Models\ReportHistory;
 use App\Services\ReportStatistics;
+use App\Services\SupabaseStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /*
 | Kelola laporan Barang Hilang & Barang Temuan. Keduanya tabel yang sama
@@ -112,11 +112,14 @@ class ReportController extends Controller
             : back()->with('error', 'Hanya laporan yang sudah disetujui yang bisa ditandai selesai.');
     }
 
-    public function destroy(Report $report)
+    public function destroy(Report $report, SupabaseStorage $storage)
     {
         $route = $report->type === 'lost' ? 'admin.lost.index' : 'admin.found.index';
 
-        Storage::disk('public')->delete($report->images->pluck('image_path')->all());
+        foreach ($report->images as $image) {
+            $storage->delete($image->image_path);
+        }
+
         $report->delete(); // gambar, klaim, dan riwayat ikut terhapus (cascade)
 
         return redirect()->route($route)->with('success', "Laporan \"{$report->item_name}\" dihapus.");

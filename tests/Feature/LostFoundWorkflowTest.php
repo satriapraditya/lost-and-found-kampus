@@ -7,10 +7,12 @@ use App\Models\Claim;
 use App\Models\Location;
 use App\Models\Notification;
 use App\Models\Report;
+use App\Models\ReportImage;
 use App\Models\User;
+use App\Services\SupabaseStorage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class LostFoundWorkflowTest extends TestCase
@@ -52,7 +54,6 @@ class LostFoundWorkflowTest extends TestCase
 
     public function test_authenticated_user_can_submit_report_and_it_waits_for_review()
     {
-        Storage::fake('public');
         $user = User::factory()->create();
         $category = Category::create(['name' => 'Elektronik']);
 
@@ -62,7 +63,6 @@ class LostFoundWorkflowTest extends TestCase
             'kategori' => $category->id,
             'lokasi' => 'Perpustakaan lantai dua',
             'tanggal' => now()->toDateString(),
-            'foto' => UploadedFile::fake()->create('dompet.jpg', 10, 'image/jpeg'),
         ])->assertRedirect();
 
         $report = Report::firstOrFail();
@@ -76,11 +76,77 @@ class LostFoundWorkflowTest extends TestCase
             'user_id' => $user->id,
             'status' => 'pending',
         ]);
-        $this->assertDatabaseHas('report_images', [
+    }
+
+    public function test_supabase_bucket_images_render_as_public_urls()
+    {
+        config([
+            'services.supabase.url' => 'https://kkuuzghfbaummzjojebw.supabase.co/rest/v1/',
+            'services.supabase.storage_bucket' => 'reports',
+        ]);
+        $legacyUrl = 'https://kkuuzghfbaummzjojebw.supabase.co/storage/v1/object/public/reports/legacy.jpeg';
+        $this->assertSame($legacyUrl, app(SupabaseStorage::class)->publicUrl($legacyUrl));
+
+        $user = User::factory()->create();
+        $category = Category::create(['name' => 'Dokumen']);
+        $location = Location::create(['name' => 'Perpustakaan']);
+        $report = Report::create([
+            'user_id' => $user->id,
+            'category_id' => $category->id,
+            'location_id' => $location->id,
+            'type' => 'found',
+            'item_name' => 'Dompet Supabase',
+            'description' => 'Dompet hitam ditemukan dekat meja baca.',
+            'event_date' => now()->toDateString(),
+            'status' => 'approved',
+        ]);
+        ReportImage::create([
             'report_id' => $report->id,
+            'image_path' => '1178edf3-87de-4c9f-8191-ebca2b825008.jpeg',
             'is_primary' => true,
         ]);
-        Storage::disk('public')->assertExists($report->images()->first()->image_path);
+
+        $this->get(route('beranda'))
+            ->assertOk()
+            ->assertSee(
+                'https://kkuuzghfbaummzjojebw.supabase.co/storage/v1/object/public/reports/1178edf3-87de-4c9f-8191-ebca2b825008.jpeg',
+                false
+            );
+    }
+
+    public function test_report_uploads_are_saved_to_supabase_storage()
+    {
+        config([
+            'services.supabase.url' => 'https://kkuuzghfbaummzjojebw.supabase.co/rest/v1/',
+            'services.supabase.storage_bucket' => 'reports',
+            'services.supabase.secret_key' => 'test-server-secret',
+        ]);
+        Http::fake([
+            'https://kkuuzghfbaummzjojebw.supabase.co/storage/v1/object/reports/*' => Http::response(['Key' => 'reports/test.jpg'], 200),
+        ]);
+
+        $user = User::factory()->create();
+        $category = Category::create(['name' => 'Elektronik']);
+
+        $this->actingAs($user)->post(route('lapor.store'), [
+            'nama_barang' => 'Kamera hitam',
+            'deskripsi' => 'Kamera hitam dengan tali merah di bagian samping.',
+            'kategori' => $category->id,
+            'lokasi' => 'Gedung A',
+            'tanggal' => now()->toDateString(),
+            'foto' => UploadedFile::fake()->create('kamera.jpg', 10, 'image/jpeg'),
+        ])->assertRedirect();
+
+        $image = ReportImage::firstOrFail();
+        $this->assertMatchesRegularExpression('/^[0-9a-f-]+\\.jpg$/', $image->image_path);
+        Http::assertSentCount(1);
+        $uploadRequest = Http::recorded()->first()[0];
+        $this->assertSame('POST', $uploadRequest->method());
+        $this->assertStringStartsWith(
+            'https://kkuuzghfbaummzjojebw.supabase.co/storage/v1/object/reports/',
+            $uploadRequest->url()
+        );
+        $this->assertSame(['test-server-secret'], array_change_key_case($uploadRequest->headers(), CASE_LOWER)['apikey']);
     }
 
     public function test_admin_can_approve_a_report_and_it_appears_on_the_public_listing()

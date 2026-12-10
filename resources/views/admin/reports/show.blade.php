@@ -1,13 +1,10 @@
 @php
     use App\Http\Controllers\Admin\ClaimController;
     use App\Services\ReportStatistics;
-    use Illuminate\Support\Facades\Storage;
-    use Illuminate\Support\Str;
 
     $isLost = $type === 'lost';
     $route = $isLost ? 'admin.lost' : 'admin.found';
     $images = $report->images->sortByDesc('is_primary')->values();
-    $imageUrl = fn ($path) => Str::startsWith($path, ['http://', 'https://']) ? $path : 'https://kkuuzghfbaummzjojebw.storage.supabase.co/storage/v1/object/public/reports/' . $path;
     $card = 'flex flex-col gap-4 rounded-lg border border-border bg-surface-white p-5 shadow-card md:p-6';
     $textareaClass = 'w-full resize-none rounded-sm border border-border bg-surface-white px-3 py-2.5 text-small text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20';
 @endphp
@@ -32,8 +29,8 @@
                 @if ($images->isNotEmpty())
                     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                         @foreach ($images as $image)
-                            <a data-image-frame href="{{ $imageUrl($image->image_path) }}" target="_blank" rel="noopener" class="relative block aspect-square overflow-hidden rounded-lg border border-border bg-gradient-to-br from-primary/10 via-accent/5 to-surface-muted">
-                                <img data-image-fallback src="{{ $imageUrl($image->image_path) }}" alt="Foto {{ $report->item_name }}" class="h-full w-full object-cover">
+                            <a data-image-frame href="{{ $image->url }}" target="_blank" rel="noopener" class="relative block aspect-square overflow-hidden rounded-lg border border-border bg-gradient-to-br from-primary/10 via-accent/5 to-surface-muted">
+                                <img data-image-fallback src="{{ $image->url }}" alt="Foto {{ $report->item_name }}" class="h-full w-full object-cover">
                                 <span data-image-placeholder class="absolute inset-0 hidden items-center justify-center text-small font-medium text-text-muted">Foto tidak tersedia</span>
                             </a>
                         @endforeach

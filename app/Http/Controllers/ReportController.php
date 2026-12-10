@@ -6,9 +6,11 @@ use App\Models\Category;
 use App\Models\Location;
 use App\Models\Report;
 use App\Models\ReportHistory;
+use App\Services\SupabaseStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class ReportController extends Controller
 {
@@ -77,25 +79,23 @@ class ReportController extends Controller
             'found_at' => $report->event_date->copy()->setTimeFromTimeString($report->event_time ?? '00:00:00'),
             'reporter_name' => $report->user->name,
             'description' => $report->description,
-            'image_url' => $primaryImage
-                ? Storage::url($primaryImage->image_path)
-                : null,
+            'image_url' => $primaryImage?->url,
             'thumbnails' => $report->images
-                ->map(fn ($image) => Storage::url($image->image_path))
+                ->map(fn ($image) => $image->url)
                 ->all(),
         ];
 
         return view('pages.detail-barang', compact('item'));
     }
 
-   public function create()
+    public function create()
     {
         $categories = Category::query()->orderBy('name')->get();
 
         return view('pages.form-lapor', compact('categories'));
     }
 
-public function store(Request $request)
+    public function store(Request $request, SupabaseStorage $storage)
     {
         $data = $request->validate([
             'nama_barang' => ['required', 'string', 'max:255'],
@@ -108,25 +108,7 @@ public function store(Request $request)
 
         $imagePath = null;
         if ($request->hasFile('foto')) {
-            $file = $request->file('foto');
-            // Buat nama file unik agar tidak bentrok
-            $fileName = \Illuminate\Support\Str::uuid() . '.' . $file->getClientOriginalExtension();
-
-            // Unggah langsung via Supabase REST API (Bebas dari error S3 Driver Laravel)
-            $response = \Illuminate\Support\Facades\Http::withHeaders([
-                'Authorization' => 'Bearer ' . env('SUPABASE_SERVICE_ROLE_KEY'),
-            ])->attach(
-                'file', 
-                file_get_contents($file->getRealPath()), 
-                $fileName
-            )->post('https://kkuuzghfbaummzjojebw.storage.supabase.co/storage/v1/object/reports/' . $fileName);
-
-            if (!$response->successful()) {
-                throw new \RuntimeException('Foto laporan gagal diunggah ke Supabase: ' . $response->body());
-            }
-
-            // Simpan nama file untuk database
-            $imagePath = $fileName;
+            $imagePath = $storage->upload($request->file('foto'));
         }
 
         try {
@@ -163,12 +145,16 @@ public function store(Request $request)
 
                 return $report;
             });
-        } catch (\Throwable $exception) {
-            // Jika transaksi gagal dan foto sudah terlanjur terunggah, hapus kembali dari Supabase
+        } catch (Throwable $exception) {
             if ($imagePath) {
-                \Illuminate\Support\Facades\Http::withHeaders([
-                    'Authorization' => 'Bearer ' . env('SUPABASE_SERVICE_ROLE_KEY'),
-                ])->delete('https://kkuuzghfbaummzjojebw.storage.supabase.co/storage/v1/object/reports/' . $imagePath);
+                try {
+                    $storage->delete($imagePath);
+                } catch (Throwable $cleanupException) {
+                    Log::warning('Failed to remove an orphaned Supabase report image.', [
+                        'image_path' => $imagePath,
+                        'exception' => $cleanupException->getMessage(),
+                    ]);
+                }
             }
 
             throw $exception;
@@ -217,9 +203,7 @@ public function store(Request $request)
             'location' => $report->location->name,
             'kategori' => $report->category->name,
             'status' => 'tersedia',
-            'image_url' => $primaryImage
-                ? Storage::url($primaryImage->image_path)
-                : null,
+            'image_url' => $primaryImage?->url,
             'found_at' => $report->event_date->copy()->setTimeFromTimeString($report->event_time ?? '00:00:00'),
         ];
     }
