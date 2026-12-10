@@ -13,7 +13,7 @@
 <body class="bg-slate-50 font-sans text-slate-900 antialiased">
 
     {{-- Navbar Minimal --}}
-    <header class="w-full border-b border-slate-100 bg-white">
+    <header class="w-full border-b border-slate-200 bg-white">
 
         <div
             class="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
